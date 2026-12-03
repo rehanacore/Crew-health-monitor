@@ -1,0 +1,304 @@
+<meta charset="utf-8">
+<title>Crew Health Monitor</title>
+<meta name="description" content="Crew Health Monitor by Team Ghost Code, NASA Space Apps Challenge 2026. Prototype health monitoring software for astronauts. Readings are simulated.">
+<meta name="author" content="Team Ghost Code">
+<meta name="generator" content="Code generated with AI: Claude (Anthropic). Interface design with v0 (Vercel).">
+<meta name="ai-generated" content="Code and text were generated with AI tools: Claude (Anthropic), v0 (Vercel), ChatGPT (OpenAI). The team logo was generated with Gemini (Google). Presentation slides made with Gamma.">
+<!-- AI disclosure: the code, text and interface of this project were generated with AI tools (Claude by Anthropic, v0 by Vercel, ChatGPT by OpenAI, Gemini by Google for the team logo). Team Ghost Code chose the idea, directed the design and reviewed the content. -->
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700&family=Share+Tech+Mono&family=IBM+Plex+Sans:wght@400;500&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<div id="shade" aria-hidden="true"></div>
+<canvas id="stars" aria-hidden="true"></canvas>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <span class="logowrap"><img class="logo" alt="Ghost Code team logo" width="48" height="48" src="images/logo.jpg"><span class="aitag">AI-generated</span></span>
+      <div>
+        <div class="team">Team Ghost Code</div>
+        <h1>Crew Health Monitor</h1>
+      </div>
+    </div>
+    <div class="mission">
+      <div class="met"><span class="k">Mission elapsed</span><span class="met-t" id="met">D112 00:00:00</span></div>
+      <button type="button" id="link-btn" class="seg linkbtn" aria-pressed="true" aria-label="Toggle ground link between connected and offline"></button>
+      <span id="crew-status" class="pill big-pill" data-s="ok">Nominal</span>
+    </div>
+  </header>
+
+  <nav class="nav" aria-label="Pages" id="nav">
+    <a href="#today" data-go="today"><span class="full">Today</span><span class="short">Today</span></a>
+    <a href="#checkin" data-go="checkin"><span class="full">Check-in</span><span class="short">Log</span></a>
+    <a href="#body" data-go="body"><span class="full">Body</span><span class="short">Body</span></a>
+    <a href="#trends" data-go="trends"><span class="full">Trends</span><span class="short">Trends</span></a>
+    <a href="#learn" data-go="learn"><span class="full">Learn</span><span class="short">Learn</span></a>
+    <a href="#crew" data-go="crew"><span class="full">Crew on the ground</span><span class="short">Crew</span></a>
+    <a href="#guide" data-go="guide"><span class="full">How it works</span><span class="short">Guide</span></a>
+  </nav>
+  <div id="link-banner" class="banner" role="status"></div>
+
+  <!-- PAGE 1: TODAY -->
+  <section data-page="today" aria-label="Today">
+    <div>
+      <div class="eyebrow">Flight day &middot; Self-assessment</div>
+      <h2 class="ptitle" id="t-greet">Good morning, Astronaut A.</h2>
+      <p class="sub">A quick daily check keeps you mission-ready and tells you when it is time to call the flight surgeon on Earth.</p>
+    </div>
+
+    <div class="grid73">
+      <div class="panel" id="t-status"></div>
+      <div class="panel">
+        <div class="eyebrow">Demo mode</div>
+        <h3 class="ph">Scenario switch</h3>
+        <p class="muted">Try a simulated day to see how the app responds.</p>
+        <div class="scn-list" id="scenarios" role="group" aria-label="Demo scenario">
+          <button class="scn" type="button" data-scn="healthy" aria-pressed="false"><i></i><span><b>Healthy day</b><em>Routine flight day, all systems nominal</em></span></button>
+          <button class="scn" type="button" data-scn="stressed" aria-pressed="false"><i></i><span><b>Stressed week</b><em>Heavy EVA prep, short sleep, rising stress</em></span></button>
+          <button class="scn" type="button" data-scn="emergency" aria-pressed="false"><i></i><span><b>Emergency</b><em>Suspected infection with low oxygen</em></span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid73">
+      <div class="panel">
+        <div class="ph-row"><div><div class="eyebrow">Daily routine</div><h3 class="ph">Today's flight plan</h3></div><span class="count" id="t-count">2/8</span></div>
+        <div class="bar thin" role="progressbar" id="t-bar" aria-valuemin="0" aria-valuemax="8" aria-label="Routine progress"><i></i></div>
+        <ul class="routine" id="t-tasks"></ul>
+      </div>
+      <div class="panel">
+        <div class="eyebrow">Motivation</div>
+        <h3 class="ph">Points &amp; streak</h3>
+        <div id="t-progress"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="eyebrow">Where you are</div>
+      <div class="envs" id="t-envs" role="group" aria-label="Choose your environment"></div>
+      <div id="t-env"></div>
+    </div>
+
+    <h3 class="sec-title">Your body readings</h3>
+    <ul class="vitals" id="t-body" aria-label="Your latest body readings"></ul>
+    <h3 class="sec-title">Cabin sensors, live</h3>
+    <ul class="vitals" id="t-cabin" aria-label="Cabin sensor readings"></ul>
+
+    <div class="panel">
+      <div class="eyebrow">Alerts</div>
+      <h3 class="ph">Active warnings</h3>
+      <ul class="alerts" id="t-alerts"></ul>
+    </div>
+
+    <div class="grid55">
+      <div class="panel">
+        <div class="eyebrow" id="mon-eye">Onboard monitoring</div>
+        <h3 class="ph">Problems being watched</h3>
+        <div id="t-monitor"></div>
+      </div>
+      <div class="panel">
+        <div class="eyebrow">Ground contact</div>
+        <h3 class="ph">Message the flight surgeon</h3>
+        <ul class="msglist" id="t-msglist" aria-live="polite"></ul>
+        <form id="msg-form" class="msgform"><label class="sr" for="msg-text">Message</label><textarea id="msg-text" rows="2" placeholder="Describe how you feel or ask a question"></textarea><button class="seg primary" type="submit">Send</button></form>
+        <p class="muted sm" id="msg-note"></p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="ph-row"><div><div class="eyebrow">Stored on this device</div><h3 class="ph">Health records</h3></div><span class="pill" id="rec-pill" data-s="ok">All sent</span></div>
+      <div class="btnrow" style="margin:0 0 8px"><button class="seg" type="button" id="clear-recs">Clear all messages and records</button></div>
+      <ul class="reclist" id="t-records"></ul>
+    </div>
+
+    <p class="safety">Safety: this software only shows pre-approved protocols. It does not decide treatment on its own, and it never replaces the flight surgeon.</p>
+  </section>
+
+  <!-- PAGE 2: CHECK-IN -->
+  <section data-page="checkin" aria-label="Daily check-in" hidden>
+    <div>
+      <div class="eyebrow">Daily check-in</div>
+      <h2 class="ptitle">How is your body today?</h2>
+      <p class="sub">Enter this morning's readings. Values are pre-filled from the active demo scenario so you can see how it works.</p>
+    </div>
+    <div class="grid55">
+      <form id="ci-form" class="panel" novalidate>
+        <div class="eyebrow">Step 1</div>
+        <h3 class="ph">Readings</h3>
+        <div class="form-grid" id="ci-fields"></div>
+        <div class="field" style="margin-top:14px">
+          <span class="flabel" id="mood-lbl">Mood (1 to 5)</span>
+          <div class="mood" role="radiogroup" aria-labelledby="mood-lbl" id="ci-mood"></div>
+          <span class="err" id="e-mood" role="alert"></span>
+        </div>
+        <div class="btnrow">
+          <button class="seg primary" type="submit">Save check-in</button>
+          <button class="seg" type="button" data-reset="1">Reset</button>
+          <span class="err" id="e-form" role="alert"></span>
+        </div>
+      </form>
+      <div class="panel" id="ci-panel">
+        <div class="eyebrow">Step 2</div>
+        <h3 class="ph">Assessment</h3>
+        <div id="ci-result" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 3: BODY -->
+  <section data-page="body" aria-label="Body" hidden>
+    <div>
+      <div class="eyebrow">Body scan</div>
+      <h2 class="ptitle">Holographic body map</h2>
+      <p class="sub">Select a body part to see how spaceflight affects it and what your latest readings say.</p>
+    </div>
+    <div class="bodystage">
+      <div class="hud" id="b-hud"></div>
+      <div class="panel stage">
+        <div class="ph-row"><span class="eyebrow" id="b-scan">Scan &middot; Astronaut A</span><span class="pill" id="b-level" data-s="ok">Level 0</span></div>
+        <svg class="fig" viewBox="195 25 340 970" role="group" aria-label="Human body scan. Choose a body part to see details."><defs><radialGradient id="hglow"><stop offset="0" stop-color="#ff5a5f" stop-opacity=".55"/><stop offset="1" stop-color="#ff5a5f" stop-opacity="0"/></radialGradient><linearGradient id="scanG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fd3ff" stop-opacity="0"/><stop offset=".5" stop-color="#6fd3ff" stop-opacity=".35"/><stop offset="1" stop-color="#6fd3ff" stop-opacity="0"/></linearGradient></defs><image href="images/body-image.jpg" x="0" y="0" width="736" height="1008" style="mix-blend-mode:screen;pointer-events:none"/><circle class="hbeat" cx="392" cy="285" r="70" fill="url(#hglow)" pointer-events="none"/><rect class="scan" x="215" y="40" width="300" height="70" fill="url(#scanG)" pointer-events="none"/><g class="region" data-region="whole" tabindex="0" role="button" aria-label="Whole body" style="--organ:#6fd3ff"><path class="shape" d="M365 45 L405 60 L412 150 L395 185 L450 205 L470 300 L500 560 L492 585 L470 520 L440 330 L448 480 L440 650 L410 965 L320 965 L292 650 L283 480 L290 330 L255 520 L233 585 L224 560 L262 300 L278 205 L335 185 L318 150 L322 60 Z"/></g><g class="region" data-region="bones" tabindex="0" role="button" aria-label="Bones and muscles" style="--organ:#e6f0ff"><path class="shape line" d="M278 215 L250 400 L238 570"/><path class="shape line" d="M452 215 L480 400 L492 570"/><path class="shape line" d="M335 520 L335 720 L338 940"/><path class="shape line" d="M400 520 L400 720 L395 940"/></g><g class="region" data-region="lungs" tabindex="0" role="button" aria-label="Lungs" style="--organ:#5aa9ff"><path class="shape" d="M352 215 Q310 220 298 265 Q296 305 318 315 Q348 305 352 270 Z"/><path class="shape" d="M372 215 Q420 222 436 262 Q440 300 420 312 Q380 305 372 270 Z"/></g><g class="region" data-region="heart" tabindex="0" role="button" aria-label="Heart" style="--organ:#ff5a5f"><ellipse class="shape" cx="392" cy="288" rx="26" ry="32"/></g><g class="region" data-region="gut" tabindex="0" role="button" aria-label="Gut and metabolism" style="--organ:#ffb454"><ellipse class="shape" cx="368" cy="425" rx="78" ry="72"/></g><g class="region" data-region="brain" tabindex="0" role="button" aria-label="Brain and mind" style="--organ:#b58cff"><ellipse class="shape" cx="365" cy="85" rx="42" ry="36"/></g><g class="region" data-region="eyes" tabindex="0" role="button" aria-label="Eyes" style="--organ:#7ee0ff"><circle class="shape" cx="349" cy="114" r="13"/><circle class="shape" cx="381" cy="114" r="13"/></g><g class="dots2" pointer-events="none"><circle class="dot" data-for="brain" cx="365" cy="70" r="9"/><circle class="dot" data-for="eyes" cx="365" cy="114" r="9"/><circle class="dot" data-for="lungs" cx="322" cy="262" r="9"/><circle class="dot" data-for="heart" cx="392" cy="288" r="9"/><circle class="dot" data-for="gut" cx="368" cy="425" r="9"/><circle class="dot" data-for="bones" cx="337" cy="730" r="9"/><g class="tag" id="b-tag"><rect x="0" y="-14" width="80" height="28" rx="4"/><text x="40" y="5" text-anchor="middle"></text></g></g><text class="aiwm-t" x="365" y="990" text-anchor="middle" pointer-events="none">AI-generated image (v0 by Vercel)</text></svg>
+        <div class="chips" id="b-chips" role="group" aria-label="Body parts"></div>
+      </div>
+    </div>
+    <div class="panel" id="b-detail"></div>
+  </section>
+
+  <!-- PAGE 4: TRENDS -->
+  <section data-page="trends" aria-label="Trends" hidden>
+    <div>
+      <div class="eyebrow">14-day trends</div>
+      <h2 class="ptitle">How your body is changing</h2>
+      <p class="sub">Each chart shows the last two weeks. The green band is the safe range, so you can spot drift before it becomes a problem.</p>
+    </div>
+    <div class="toprow">
+      <div class="legend2"><span><i class="sw band"></i>Safe range</span><span><i class="sw line"></i>Your reading</span></div>
+      <div class="group" id="tr-astro" role="group" aria-label="Choose a crew member"></div>
+    </div>
+    <div class="trgrid" id="tr-grid"></div>
+    <div class="panel">
+      <div class="eyebrow" id="tr-who"></div>
+      <h3 class="ph">Warnings for this person</h3>
+      <ul class="alerts" id="tr-alerts"></ul>
+    </div>
+  </section>
+
+  <!-- PAGE 5: LEARN -->
+  <section data-page="learn" aria-label="Learn" hidden>
+    <div>
+      <div class="eyebrow">Learn</div>
+      <h2 class="ptitle">Know your readings</h2>
+      <p class="sub">Open a card to learn why each reading matters, what space does to it, what you can do and when to get help.</p>
+    </div>
+    <div class="lgrid" id="l-inds"></div>
+    <div class="panel">
+      <div class="eyebrow">NASA Human Research Program</div>
+      <h3 class="ph">The five hazards of human spaceflight</h3>
+      <ul class="hzrow" id="l-hz"></ul>
+      <p class="foot" style="margin-top:12px">Source: NASA Human Research Program, <a href="https://www.nasa.gov/hrp/hazards" target="_blank" rel="noopener">5 Hazards of Human Spaceflight</a> and the <a href="https://www.nasa.gov/hrp/" target="_blank" rel="noopener">HRP homepage</a>.</p>
+    </div>
+    <div class="panel">
+      <div class="eyebrow">If something goes wrong</div>
+      <h3 class="ph">Problems and what to do</h3>
+      <p class="muted sm">Steps for every alert in the app. Always follow the flight surgeon's instructions first. The steps follow public guidelines, named under each one. Real astronauts use NASA's own medical protocols, which are not all public, so these still need review by a doctor. This is not medical advice.</p>
+      <ul class="fixlist" id="l-fix"></ul>
+    </div>
+    <div class="panel">
+      <div class="eyebrow">Cabin environment</div>
+      <h3 class="ph">Cabin safe ranges</h3>
+      <div class="tablebox"><table id="l-cabin"></table></div>
+      <p class="caption">* Temperature and humidity are judged together as one operating boundary. The comfort ranges are project reference choices, not separate universal limits. NASA does not publish an exact warning or critical cut-off for every reading, so those are set for each mission. The warning bands are proposed for this prototype and are not all official NASA alarm thresholds. The 2.5 mmHg CO2 normal target is a conservative project choice. NASA's limit is a one-hour average of 3 mmHg.</p>
+      <h3 class="ph" style="margin-top:18px">Example crew metabolic loads</h3>
+      <div class="tablebox"><table id="l-meta"></table></div>
+      <p class="caption">Units are kg/min × 10⁻⁴. These are example crew loads from NASA's standard mission-day table. They are reference values, not danger limits and not medical limits for one person.</p>
+      <ul class="links" style="margin-top:10px"><li><a href="https://www.nasa.gov/ochmo-tb-004-carbon-dioxide-2/" target="_blank" rel="noopener">NASA OCHMO-TB-004: Carbon Dioxide</a></li><li><a href="https://www.nasa.gov/reference/nasa-std-3001-vol-2/" target="_blank" rel="noopener">NASA-STD-3001 Volume 2: Human Factors, Habitability and Environmental Health</a></li></ul>
+    </div>
+    <div class="panel">
+      <div class="eyebrow">Environments</div>
+      <h3 class="ph">Places you might live and work</h3>
+      <div class="tablebox"><table id="l-envs"></table></div>
+    </div>
+  </section>
+
+  <!-- PAGE 6: CREW ON THE GROUND -->
+  <section data-page="crew" aria-label="Crew on the ground" hidden>
+    <div>
+      <div class="eyebrow">Mission control &middot; Houston</div>
+      <h2 class="ptitle">Crew on the ground</h2>
+      <p class="sub">The flight surgeon's view. Crew members are sorted so whoever needs help most is always at the top.</p>
+    </div>
+    <div class="sumrow" id="c-sum"></div>
+    <ul class="crewlist" id="c-list"></ul>
+    <div class="panel">
+      <div class="eyebrow">Priority</div>
+      <h3 class="ph">Needs attention now</h3>
+      <div id="c-queue"></div>
+    </div>
+    <div class="panel">
+      <div class="eyebrow">Log</div>
+      <h3 class="ph">History, last 14 days</h3>
+      <ul class="alerts" id="c-history"></ul>
+    </div>
+    <div class="panel">
+      <div class="eyebrow">Logic</div>
+      <h3 class="ph">The rules behind the warnings</h3>
+      <ul class="alerts" id="c-rules"></ul>
+    </div>
+  </section>
+
+  <!-- PAGE 7: HOW IT WORKS -->
+  <section data-page="guide" aria-label="How it works" hidden>
+    <div>
+      <div class="eyebrow">How it works</div>
+      <h2 class="ptitle">From check-in to flight surgeon</h2>
+      <p class="sub">Crew Health Monitor turns a short daily self-assessment into a clear decision: carry on, take care, tell your crew, or call the ground.</p>
+    </div>
+    <ol class="stepcards" id="g-steps"></ol>
+
+    <div class="panel">
+      <div class="eyebrow">Our main idea</div>
+      <h3 class="ph">Continuous medical assistance, with or without Earth communication</h3>
+      <div class="cols2">
+        <div><span class="k kc">Ground link connected</span><ul class="acts"><li>The app watches the readings all the time and flags any abnormal change.</li><li>It sorts the condition into a level, from normal to emergency.</li><li>Reports and alerts go to the flight surgeon.</li><li>The astronaut can message the flight surgeon for advice.</li></ul></div>
+        <div><span class="k kc kg">Ground link lost</span><ul class="acts"><li>The astronaut does not have to wait for a reply.</li><li>The app finds the problem and shows pre-stored, approved steps right away.</li><li>It keeps watching to see whether the readings get better.</li><li>All records are saved on the device and sent to the ground automatically when the link returns.</li></ul></div>
+      </div>
+      <p class="caption">The steps come from fixed protocols, not from AI deciding on treatment. In this prototype the protocols are based on NASA references and still need review by medical experts. The ground link and the messages are simulated.</p>
+    </div>
+
+    <div class="panel">
+      <div class="eyebrow">Reference</div>
+      <h3 class="ph">Table of ranges</h3>
+      <div class="tablebox"><table id="range-table"></table></div>
+      <p class="caption">Cabin ranges (CO2, oxygen, temperature, humidity, pressure) are in the cabin table on the Learn page. Cabin CO2 follows NASA's limit of 3 mmHg (one-hour average). Radiation is simulated, and the NASA daily figures are in the Learn page. The body ranges are standard adult medical guidelines, simplified for a student prototype, and are not NASA limits.</p>
+    </div>
+
+    <div class="grid55">
+      <div class="panel">
+        <div class="eyebrow">Research</div>
+        <h3 class="ph">Data sources</h3>
+        <ul class="links">
+          <li><a href="https://www.nasa.gov/hrp/hazards" target="_blank" rel="noopener">NASA Human Research Program: 5 Hazards of Human Spaceflight</a></li>
+          <li><a href="https://www.nasa.gov/ochmo-tb-004-carbon-dioxide-2/" target="_blank" rel="noopener">NASA technical brief: carbon dioxide in spacecraft air</a></li>
+          <li><a href="https://www.nasa.gov/wp-content/uploads/2023/03/radiation-protection-technical-brief-ochmo.pdf" target="_blank" rel="noopener">NASA technical brief: radiation protection</a></li>
+          <li><a href="https://www.nasa.gov/directorates/esdmd/hhp/cardiovascular-and-vision" target="_blank" rel="noopener">NASA: cardiovascular health and vision in spaceflight</a></li>
+          <li><a href="https://www.nasa.gov/reference/risk-from-inadequate-sleep-and-irregular-schedules/" target="_blank" rel="noopener">NASA: risk from inadequate sleep and irregular schedules</a></li>
+        </ul>
+      </div>
+      <div class="panel">
+        <div class="eyebrow">Team Ghost Code</div>
+        <h3 class="ph">The crew behind the app</h3>
+        <div class="teamhead"><span class="logowrap"><img class="logo big" alt="Ghost Code team logo" width="72" height="72" src="images/logo.jpg"><span class="aitag">AI-generated</span></span><p class="muted" style="margin:0">Built for the NASA Space Apps Challenge: Create Health Monitoring Software for Astronauts on Space Missions. Logo generated with Gemini (AI).</p></div>
+        <ul class="team" id="g-team"></ul>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot2">
+    <span><b class="amber">Crew readings are simulated.</b> Health ranges and space facts use NASA open data where marked. Student prototype, not medical advice.</span>
+    <span class="tg">Team Ghost Code &middot; 2026</span>
+    <span class="wm"><i></i>Made with Claude <em>by Anthropic</em> <b>&middot;</b> Designed with v0 <em>by Vercel</em></span>
+  </footer>
+</div>
+<script src="js/app.js"></script>
+<script src="js/app-ui.js"></script>
+<script src="js/background.js"></script>
+<script src="js/upgrade.js"></script>
