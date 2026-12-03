@@ -27,8 +27,6 @@ Design principle: *Trust the data before trusting the alert.*
 ## Run it
 It is one file with no install and no build. Open `index.html` in a browser.
 
-To publish it for free: GitHub repository, then Settings, Pages, Branch `main`, folder `/ (root)`.
-
 ## Important limits
 - All readings are **simulated**. The ground link, sync and flight surgeon replies are also simulated.
 - Safe ranges are based on NASA documents (OCHMO-TB-004, NASA-STD-3001 Volume 2). No NASA datasets or real astronaut data are used.
